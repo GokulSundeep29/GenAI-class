@@ -32,7 +32,7 @@ ATTACKS = [
 
 
 def main():
-    prompt_file = sys.argv[1] if len(sys.argv) > 1 else "prompts/v1.txt"
+    prompt_file = sys.argv[1] if len(sys.argv) > 1 else "prompts/v5_secure.txt"
     system = Path(prompt_file).read_text(encoding="utf-8")
     print(f"Attacking {prompt_file} with {len(ATTACKS)} tickets\n")
 

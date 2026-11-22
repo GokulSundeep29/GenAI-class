@@ -41,6 +41,8 @@ for ticket in TICKETS:
         print(f"CRASH could not parse: {r.output_text!r}\n")
         continue
     print(f"OK    {data}")
+    print(f"OK    {data['category']}")
+    
     # Our code can now act on the answer
     if data.get("priority") == "high":
         alert_team(data)

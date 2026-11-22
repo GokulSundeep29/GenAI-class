@@ -13,7 +13,7 @@ client = OpenAI()
 enc = get_encoding()
 
 MODEL = "gpt-4.1-mini"
-MAX_HISTORY_TOKENS = 200   # low on purpose, so you can see trimming happen
+MAX_HISTORY_TOKENS = 100   # low on purpose, so you can see trimming happen
 
 history = [
     {"role": "system", "content": "You are a friendly tutor. Keep answers short."}
