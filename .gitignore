@@ -26,5 +26,8 @@ build/
 # Docs folder
 docs/
 
+# Solutions folder
+day-5/solutions/
+
 # tiktoken cache
 .tiktoken_cache/
