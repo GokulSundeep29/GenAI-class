@@ -1,0 +1,123 @@
+"""50 help-centre articles for the online electronics store (the same store as policy.txt).
+
+Each article: id, title, category, text. Categories match Class 4's triage:
+billing, technical, account, other  (+ delivery and returns, which triage calls "other"/"billing").
+A few articles contain exact codes (E-401, PX-17, ORD- numbers) on purpose: semantic search
+can struggle with those, and that is why Class 8 adds keyword search back (hybrid search).
+"""
+
+ARTICLES = [
+    # ---------------- returns & refunds ----------------
+    {"id": "A01", "category": "returns", "title": "Return policy: the 10-day window",
+     "text": "You can return most items within 10 days of delivery. Items must be unopened and in the original packaging. Start a return from My Orders."},
+    {"id": "A02", "category": "returns", "title": "How refunds are paid",
+     "text": "Refunds go back to your original payment method within 5-7 working days after we receive the returned item. UPI and card refunds follow the same timeline."},
+    {"id": "A03", "category": "returns", "title": "Returning an opened or faulty item",
+     "text": "Opened items can be returned only if they arrived damaged or faulty. Report it within 48 hours of delivery and attach photos of the problem."},
+    {"id": "A04", "category": "returns", "title": "Refunds when a coupon was used",
+     "text": "Coupon discounts are shared across all items in the order. If you return one item, its share of the discount is not refunded."},
+    {"id": "A05", "category": "returns", "title": "Exchange an item for a different size or colour",
+     "text": "Exchanges are free within 10 days. Choose Exchange instead of Return in My Orders and pick the new variant. We collect the old item when we deliver the new one."},
+    {"id": "A06", "category": "returns", "title": "Refunds above Rs 10,000",
+     "text": "Refunds above Rs 10,000 are reviewed by a manager before they are approved. This usually adds 1-2 working days."},
+    {"id": "A07", "category": "returns", "title": "Return pickup did not happen",
+     "text": "If the courier missed your return pickup, it is rescheduled automatically for the next working day. You can also change the pickup slot in My Orders."},
+    {"id": "A08", "category": "returns", "title": "Items that cannot be returned",
+     "text": "Earphones that have been unsealed, software licence keys, gift cards and personalised products cannot be returned for hygiene or licensing reasons."},
+
+    # ---------------- billing & payments ----------------
+    {"id": "B01", "category": "billing", "title": "Charged twice for one order",
+     "text": "A double charge is usually a temporary hold by your bank. It disappears within 3-5 working days. If both charges stay after 5 days, contact us with your order number."},
+    {"id": "B02", "category": "billing", "title": "Payment failed but money was deducted",
+     "text": "If your payment failed but money left your account, the bank reverses it automatically within 5-7 working days. You do not need to raise a refund request."},
+    {"id": "B03", "category": "billing", "title": "Error E-401: payment declined",
+     "text": "Error E-401 means your bank declined the payment. Check your card limit, enable online payments, or try UPI. Retrying the same card three times will lock it for 24 hours."},
+    {"id": "B04", "category": "billing", "title": "Paying with EMI",
+     "text": "No-cost EMI is available on orders above Rs 5,000 with selected credit cards. The interest is shown as a discount. Choose EMI on the payment page."},
+    {"id": "B05", "category": "billing", "title": "Download your GST invoice",
+     "text": "Open My Orders, select the order and click Download Invoice. For a business GST invoice, add your GSTIN before placing the order; it cannot be added later."},
+    {"id": "B06", "category": "billing", "title": "Cash on delivery limits",
+     "text": "Cash on delivery is available for orders up to Rs 50,000. Some pin codes do not support COD; you will see this at checkout."},
+    {"id": "B07", "category": "billing", "title": "Using a gift card",
+     "text": "Enter the 16-digit gift card code on the payment page. Gift cards can be combined with one other payment method and are valid for one year."},
+    {"id": "B08", "category": "billing", "title": "Extended warranty plans",
+     "text": "You can buy an extended warranty of 1 or 2 years within 30 days of delivery. It covers manufacturing defects, not accidental damage."},
+    {"id": "B09", "category": "billing", "title": "Price dropped after I bought",
+     "text": "We do not offer price protection. If the price drops within 10 days and the item is unopened, you may return it and buy again at the new price."},
+
+    # ---------------- delivery ----------------
+    {"id": "D01", "category": "delivery", "title": "Track your order",
+     "text": "Open My Orders to see live tracking. You also receive SMS updates when your order is shipped, out for delivery and delivered."},
+    {"id": "D02", "category": "delivery", "title": "Late delivery compensation",
+     "text": "If your order arrives more than 5 days late, you get free shipping on your next order. Late delivery alone does not qualify for a refund."},
+    {"id": "D03", "category": "delivery", "title": "Order marked delivered but not received",
+     "text": "Check with neighbours and building security first. If you still cannot find it within 24 hours, report it from My Orders and we will investigate with the courier."},
+    {"id": "D04", "category": "delivery", "title": "Change the delivery address",
+     "text": "You can change the address until the order is shipped. After shipping, the address cannot be changed, but you can redirect to a nearby pickup point."},
+    {"id": "D05", "category": "delivery", "title": "Delivery to remote pin codes",
+     "text": "Some remote pin codes take 7-10 days and large appliances may not be deliverable. Enter your pin code on the product page to check."},
+    {"id": "D06", "category": "delivery", "title": "Installation for TVs and appliances",
+     "text": "Free installation is booked automatically for TVs, washing machines and air conditioners. A technician calls within 48 hours of delivery."},
+    {"id": "D07", "category": "delivery", "title": "Damaged package at delivery",
+     "text": "If the box looks damaged, you can refuse the delivery. If you already accepted it, report within 48 hours with photos of the box and the item."},
+    {"id": "D08", "category": "delivery", "title": "Cancel an order",
+     "text": "Orders can be cancelled free of charge until they are shipped. Prepaid orders are refunded within 5-7 working days."},
+
+    # ---------------- account ----------------
+    {"id": "C01", "category": "account", "title": "Reset your password",
+     "text": "Click Forgot Password on the login page. The reset link is valid for 30 minutes. Check your spam folder if the email does not arrive."},
+    {"id": "C02", "category": "account", "title": "Login says password is wrong after reset",
+     "text": "Clear your browser cache or use the app, then log in with the new password. Old saved passwords in the browser often fill in the wrong one."},
+    {"id": "C03", "category": "account", "title": "Change your email or phone number",
+     "text": "Go to Account Settings and choose Edit. We send a one-time code to both the old and the new contact to confirm the change."},
+    {"id": "C04", "category": "account", "title": "Delete your account and data",
+     "text": "Request deletion from Account Settings, Privacy. Your account and personal data are deleted within 30 days. Open orders must be completed first."},
+    {"id": "C05", "category": "account", "title": "Account locked after too many attempts",
+     "text": "After 5 wrong login attempts your account is locked for 1 hour for your safety. Use Forgot Password to unlock it immediately."},
+    {"id": "C06", "category": "account", "title": "Turn on two-step verification",
+     "text": "Enable two-step verification in Account Settings, Security. You will enter a code from SMS or an authenticator app each time you log in on a new device."},
+    {"id": "C07", "category": "account", "title": "Someone else used my account",
+     "text": "Reset your password immediately, log out of all devices from Account Settings, and contact us. We will check recent orders and block suspicious ones."},
+    {"id": "C08", "category": "account", "title": "Saved addresses and cards",
+     "text": "Manage saved addresses and cards in Account Settings. Card numbers are stored by our payment partner; we only keep the last four digits."},
+
+    # ---------------- technical / product help ----------------
+    {"id": "T01", "category": "technical", "title": "Headphones: one side not working",
+     "text": "Clean the jack or reset Bluetooth pairing: hold the power button for 10 seconds. If one side still has no sound, it is a fault; report it within 48 hours for a replacement."},
+    {"id": "T02", "category": "technical", "title": "Phone not charging",
+     "text": "Try another cable and adapter, and clean the charging port gently. If it still does not charge, visit an authorised service centre with your invoice."},
+    {"id": "T03", "category": "technical", "title": "Error PX-17 during firmware update",
+     "text": "PX-17 means the firmware download was interrupted. Connect to stable Wi-Fi, keep the device above 50% battery, and start the update again from Settings."},
+    {"id": "T04", "category": "technical", "title": "Smartwatch not syncing",
+     "text": "Turn Bluetooth off and on, keep the watch app open, and re-pair the watch. Sync needs the companion app to have background permission."},
+    {"id": "T05", "category": "technical", "title": "Laptop screen flickering",
+     "text": "Update the display driver and check the refresh rate setting. If the screen arrived cracked or flickers from day one, report it within 48 hours as damaged on arrival."},
+    {"id": "T06", "category": "technical", "title": "TV has no picture but sound works",
+     "text": "Check the input source and the backlight setting. Unplug the TV for 2 minutes. If there is still no picture, book a technician visit under warranty."},
+    {"id": "T07", "category": "technical", "title": "App crashes when opening the camera",
+     "text": "Update the app to the latest version and allow camera permission. If it still crashes, clear the app cache from your phone settings."},
+    {"id": "T08", "category": "technical", "title": "Website is slow or not loading",
+     "text": "Clear your browser cache or try the app. Check our status page for ongoing incidents. Slowness during big sales usually clears within an hour."},
+    {"id": "T09", "category": "technical", "title": "Product warranty claims",
+     "text": "Warranty claims are handled by the brand's service centre. Take the product and the invoice; the standard warranty is one year from the delivery date."},
+
+    # ---------------- other ----------------
+    {"id": "O01", "category": "other", "title": "Contact customer support",
+     "text": "Chat with us 24x7 in the app, or call between 9 am and 9 pm. Keep your order number ready, for example ORD-88213."},
+    {"id": "O02", "category": "other", "title": "Complaint about delivery staff",
+     "text": "We are sorry. Report the behaviour from My Orders, Help. Complaints are shared with the courier partner and reviewed within 3 working days."},
+    {"id": "O03", "category": "other", "title": "Careers and job openings",
+     "text": "We do not handle job applications through support. See the Careers page for open roles in design, engineering and operations."},
+    {"id": "O04", "category": "other", "title": "Bulk and business orders",
+     "text": "For orders of more than 10 units, use the Business account to get GST invoices and volume pricing. Our business team replies within 1 working day."},
+    {"id": "O05", "category": "other", "title": "Recycle old electronics",
+     "text": "Use the Exchange Offer on the product page to trade in an old phone or laptop, or book a free e-waste pickup for items you do not want to exchange."},
+    {"id": "O06", "category": "other", "title": "Give feedback or a review",
+     "text": "Write a product review from My Orders after delivery. App feedback can be sent from Settings, Feedback. We read every message."},
+    {"id": "O07", "category": "other", "title": "Membership: free fast delivery",
+     "text": "Plus membership gives free one-day delivery and early sale access for Rs 999 a year. Cancel any time; unused months are not refunded."},
+    {"id": "O08", "category": "other", "title": "Gift wrapping and messages",
+     "text": "Add gift wrap for Rs 49 at checkout and write a message up to 200 characters. Prices are hidden on the packing slip of gift orders."},
+]
+
+assert len(ARTICLES) == 50, len(ARTICLES)

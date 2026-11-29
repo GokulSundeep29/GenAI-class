@@ -1,0 +1,6 @@
+.env
+.venv/
+venv/
+__pycache__/
+embeddings.npy
+chroma_db/

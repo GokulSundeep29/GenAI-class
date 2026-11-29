@@ -1,0 +1,5 @@
+openai>=1.99
+python-dotenv
+pydantic>=2
+numpy
+chromadb>=1.0
