@@ -23,8 +23,8 @@ dist/
 build/
 *.egg-info/
 
-# Docs folder
-docs/
+# Docs folder (top-level only)
+/docs/
 
 # Solutions folder
 day-5/solutions/
