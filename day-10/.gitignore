@@ -1,0 +1,8 @@
+.env
+.venv/
+venv/
+__pycache__/
+chroma_db/
+orders.db
+samples/reply.mp3
+samples/AHT_Monthly_Invoice_2026-11-05.pdf

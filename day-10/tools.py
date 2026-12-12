@@ -1,0 +1,156 @@
+"""Class 9 - The support assistant's tools: plain Python functions + a description for the model.
+(Slides: tool-schema, tool-design, read-vs-action, errors)
+
+The model never runs these. It ASKS to run one (name + arguments), our code runs it,
+and we send the result back. So every function:
+  - takes simple, clearly named arguments
+  - returns a dict (sent back as JSON)
+  - returns {"error": "..."} with a helpful message instead of crashing
+"""
+import json
+import sqlite3
+from datetime import date
+from pathlib import Path
+
+DB = Path(__file__).with_name("orders.db")
+RETURN_WINDOW_DAYS = 10
+NEVER_RETURNABLE = {"giftcard"}
+NOT_RETURNABLE_ONCE_OPENED = {"earbuds"}
+
+
+def _db():
+    if not DB.exists():
+        raise SystemExit("orders.db not found. Run:  python create_db.py")
+    con = sqlite3.connect(DB)
+    con.row_factory = sqlite3.Row
+    return con
+
+
+def _clean_id(order_id: str) -> str:
+    return order_id.strip().upper()
+
+
+# ---------------- READ tools: safe, no side effects ----------------
+def get_order(order_id: str) -> dict:
+    con = _db()
+    o = con.execute("SELECT * FROM orders WHERE order_id = ?", (_clean_id(order_id),)).fetchone()
+    if o is None:
+        return {"error": f"No order {order_id} found. Ask the customer to check the order ID "
+                         f"(format ORD-12345, printed on the invoice and the order email)."}
+    items = con.execute("SELECT product, model, category, price, quantity, opened FROM order_items "
+                        "WHERE order_id = ?", (o["order_id"],)).fetchall()
+    return {"order_id": o["order_id"], "status": o["status"], "order_date": o["order_date"],
+            "delivered_date": o["delivered_date"], "total": o["total"], "payment_method": o["payment_method"],
+            "items": [dict(i) | {"opened": bool(i["opened"])} for i in items]}
+
+
+def check_return_eligibility(order_id: str) -> dict:
+    """Applies the return policy IN CODE (dates and rules are not the model's job)."""
+    order = get_order(order_id)
+    if "error" in order:
+        return order
+    if order["status"] != "delivered":
+        return {"order_id": order["order_id"], "eligible": False,
+                "reason": f"Order status is '{order['status']}'. Only delivered orders can be returned."}
+    days = (date.today() - date.fromisoformat(order["delivered_date"])).days
+    items = []
+    for it in order["items"]:
+        if it["category"] in NEVER_RETURNABLE:
+            ok, why = False, "Gift cards cannot be returned."
+        elif days > RETURN_WINDOW_DAYS:
+            ok, why = False, f"Delivered {days} days ago; the return window is {RETURN_WINDOW_DAYS} days."
+        elif it["opened"] and it["category"] in NOT_RETURNABLE_ONCE_OPENED:
+            ok, why = False, "Earbuds cannot be returned once opened. If faulty, a replacement is possible if reported within 48 hours of delivery."
+        elif it["opened"]:
+            ok, why = False, "Opened items can only be returned if they arrived damaged or faulty (report within 48 hours with photos)."
+        else:
+            ok, why = True, "Unopened and within the return window."
+        items.append({"product": it["product"], "eligible": ok, "reason": why})
+    return {"order_id": order["order_id"], "days_since_delivery": days,
+            "return_window_days": RETURN_WINDOW_DAYS, "items": items}
+
+
+def get_refund_status(order_id: str) -> dict:
+    con = _db()
+    rows = con.execute("SELECT refund_id, amount, status, requested_on, paid_on, reason FROM refunds "
+                       "WHERE order_id = ?", (_clean_id(order_id),)).fetchall()
+    if not rows:
+        return {"order_id": _clean_id(order_id), "refunds": [], "note": "No refunds found for this order."}
+    return {"order_id": _clean_id(order_id), "refunds": [dict(r) for r in rows]}
+
+
+def search_help_docs(query: str) -> dict:
+    """RAG from Classes 7-8, now just one more tool."""
+    from rag_core import retrieve                       # imported here: only needs the store if used
+    hits = retrieve(query, mode="hybrid", k=3)
+    return {"results": [{"id": h["id"], "section": h["section"], "text": h["text"]} for h in hits]}
+
+
+# ---------------- ACTION tool: changes something -> a human approves ----------------
+def request_refund(order_id: str, amount: float, reason: str) -> dict:
+    """Never pays out. It only creates a request that a human agent must approve."""
+    order = get_order(order_id)
+    if "error" in order:
+        return order
+    if amount <= 0 or amount > order["total"]:
+        return {"error": f"Amount must be between 1 and the order total (Rs {order['total']:,.0f})."}
+    con = _db()
+    n = con.execute("SELECT COUNT(*) FROM refunds").fetchone()[0]
+    ref = f"REF-{9000 + n}"
+    con.execute("INSERT INTO refunds VALUES (?,?,?,?,?,?,?)",
+                (ref, order["order_id"], amount, "awaiting_approval", date.today().isoformat(), None, reason))
+    con.commit()
+    note = " Refunds above Rs 10,000 also need a manager's review (1-2 working days)." if amount > 10000 else ""
+    return {"refund_id": ref, "status": "awaiting_approval",
+            "message": "Request created. A human agent must approve it. Do NOT tell the customer the refund "
+                       "is approved; say it has been raised for review." + note}
+
+
+# ---------------- the descriptions the model sees ----------------
+def _tool(name, description, properties):
+    return {"type": "function", "name": name, "description": description, "strict": True,
+            "parameters": {"type": "object", "properties": properties,
+                           "required": list(properties), "additionalProperties": False}}
+
+
+ORDER_ID = {"type": "string", "description": "The order ID, format ORD-12345"}
+
+TOOLS = [
+    _tool("get_order", "Look up one order: status, dates, total, payment method and items. "
+          "Use when the customer gives an order ID.", {"order_id": ORDER_ID}),
+    _tool("check_return_eligibility", "Check whether the items in a delivered order can be returned under "
+          "our policy. Always use this before telling a customer they can or cannot return something.",
+          {"order_id": ORDER_ID}),
+    _tool("get_refund_status", "List refunds for an order and their status "
+          "(requested, awaiting_approval, approved, paid).", {"order_id": ORDER_ID}),
+    _tool("search_help_docs", "Search the help-centre documents for policies, how-tos, product facts "
+          "and error codes. Use for general questions that don't need a specific order.",
+          {"query": {"type": "string", "description": "A short search query, e.g. 'refund to gift card'"}}),
+    _tool("request_refund", "Raise a refund request for HUMAN APPROVAL. It does not pay anything. "
+          "Only use after check_return_eligibility, or when the customer reports a duplicate charge.",
+          {"order_id": ORDER_ID,
+           "amount": {"type": "number", "description": "Amount in rupees, not more than the order total"},
+           "reason": {"type": "string", "description": "One sentence explaining why"}}),
+]
+
+FUNCTIONS = {"get_order": get_order, "check_return_eligibility": check_return_eligibility,
+             "get_refund_status": get_refund_status, "search_help_docs": search_help_docs,
+             "request_refund": request_refund}
+
+
+def run_tool(name: str, arguments_json: str) -> str:
+    """Run the function the model asked for. Never crash: return errors as JSON the model can read."""
+    try:
+        args = json.loads(arguments_json)
+        return json.dumps(FUNCTIONS[name](**args))
+    except KeyError:
+        return json.dumps({"error": f"Unknown tool {name}"})
+    except SystemExit:
+        raise
+    except Exception as e:
+        return json.dumps({"error": f"{type(e).__name__}: {e}"})
+
+
+if __name__ == "__main__":                              # try the tools WITHOUT the model
+    for oid in ["ORD-88213", "ORD-66501", "ORD-55012", "ORD-12345"]:
+        print(oid, json.dumps(check_return_eligibility(oid), indent=2), "\n")
