@@ -1,0 +1,6 @@
+openai>=1.99
+python-dotenv
+# Part C, fine-tuning (best on a GPU notebook):
+transformers>=4.45
+peft>=0.13
+torch
