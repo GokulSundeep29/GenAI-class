@@ -1,0 +1,6 @@
+openai>=1.99
+python-dotenv
+pydantic>=2
+chromadb>=1.0
+rank-bm25
+streamlit>=1.36
